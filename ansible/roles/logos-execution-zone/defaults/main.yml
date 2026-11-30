@@ -50,7 +50,6 @@ lez_sequencer_config_overrides:
   home: '/var/lib/sequencer_service'
   bedrock_config:
     channel_id:  '{{ lez_sequencer_channel_id  | mandatory }}'
-    funding_key: '{{ lez_sequencer_funding_key | mandatory }}'
     node_url:    'http://blockchain:{{ lez_blockchain_cont_api_port}}'
   gossip:
     listen_addr: '/ip4/0.0.0.0/udp/{{ lez_sequencer_libp2p_base_port + (idx|mandatory) }}/quic-v1'

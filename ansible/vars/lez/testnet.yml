@@ -13,12 +13,13 @@ lez_blockchain_cont_swarm_port:  3000
 lez_sequencer_funding_key: '0e873275188566248209712e73930a55cf1c3105a555e490a40a2fabff3a2927'
 lez_sequencer_channel_id:  '0404040404040404040404040404040404040404040404040404040404040404'
 lez_sequencer_count: 4
-lez_sequencer_image: 'harbor.status.im/logos-blockchain/logos-execution-zone/sequencer_service:{{ lez_cont_tag }}'
+lez_sequencer_cont_tag: 'lez-core-0.8.0'
+lez_sequencer_cont_image: 'harbor.status.im/logos-blockchain/logos-execution-zone/sequencer_service-logosctl:{{ lez_sequencer_cont_tag }}'
 lez_sequencer_keys:
-  - bedrock_signing_key: '{{ lookup("vault", "lez/"+lez_name+"/sequencers", field="seq-0") }}'
-  - bedrock_signing_key: '{{ lookup("vault", "lez/"+lez_name+"/sequencers", field="seq-1") }}'
-  - bedrock_signing_key: '{{ lookup("vault", "lez/"+lez_name+"/sequencers", field="seq-2") }}'
-  - bedrock_signing_key: '{{ lookup("vault", "lez/"+lez_name+"/sequencers", field="seq-3") }}'
+  - channel_signing_key: '{{ lookup("vault", "lez/"+lez_name+"/sequencers", field="seq-0") }}'
+  - channel_signing_key: '{{ lookup("vault", "lez/"+lez_name+"/sequencers", field="seq-1") }}'
+  - channel_signing_key: '{{ lookup("vault", "lez/"+lez_name+"/sequencers", field="seq-2") }}'
+  - channel_signing_key: '{{ lookup("vault", "lez/"+lez_name+"/sequencers", field="seq-3") }}'
 lez_blockchain_initial_peers:
   - '/ip4/65.109.51.37/udp/3000/quic-v1/p2p/12D3KooWFrouXfmrR4nsLMtE7wu15DoMJ6VtoUtHinREZCvbWHar'
   - '/ip4/65.109.51.37/udp/3001/quic-v1/p2p/12D3KooWJRGau8M1rjT7R5e4YYsgdFhsMX35nRDtMwCDjxQkXAHz'

@@ -42,23 +42,10 @@
     group: 'docker'
     mode: '0755'
 
-- name: Write sequencer signing keys
+- name: Write sequencer channel signing keys
   copy:
-    dest: '{{ lez_service_conf }}/sequencer/seq-{{ idx }}/signing_key'
-    content: '{{ item.signing_key | b64decode }}'
-    owner: '{{ lez_host_uid }}'
-    group: dockremap
-    mode: '0600'
-  when: item.signing_key is defined
-  loop: '{{ lez_sequencer_keys }}'
-  loop_control:
-    index_var: idx
-  no_log: true
-
-- name: Write sequencer bedrock signing keys
-  copy:
-    dest: '{{ lez_service_conf }}/sequencer/seq-{{ idx }}/bedrock_signing_key'
-    content: '{{ item.bedrock_signing_key | b64decode }}'
+    dest: '{{ lez_service_conf }}/sequencer/seq-{{ idx }}/channel_signing_key'
+    content: '{{ item.channel_signing_key | b64decode }}'
     owner: '{{ lez_host_uid }}'
     group: dockremap
     mode: '0600'

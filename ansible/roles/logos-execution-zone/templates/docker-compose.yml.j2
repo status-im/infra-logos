@@ -73,29 +73,23 @@ services:
       - '{{ lez_sequencer_libp2p_base_port + i }}:{{ lez_sequencer_libp2p_base_port + i }}/udp'
       - '{{ lez_sequencer_metrics_base_port + i }}:{{ lez_sequencer_metrics_base_port + i }}/tcp'
     volumes:
-      - { source: '{{ lez_service_conf }}/sequencer/seq-{{ i }}/sequencer_config.json', target: '/etc/sequencer_service/sequencer_config.json',   type: bind, bind: {create_host_path: false}, read_only: true }
-{% if lez_sequencer_keys | selectattr('signing_key', 'defined') | list | length > 0 %}
-      - { source: '{{ lez_service_conf }}/sequencer/seq-{{ i }}/signing_key',           target: '/etc/sequencer_service/signing_key',             type: bind, bind: {create_host_path: false}, read_only: true }
-{% endif %}
-      - { source: '{{ lez_service_conf }}/sequencer/seq-{{ i }}/bedrock_signing_key',   target: '/var/lib/sequencer_service/bedrock_signing_key', type: bind, bind: {create_host_path: false}, read_only: true }
-      - { source: '{{ lez_service_data }}/sequencer/seq-{{ i }}',                       target: '/var/lib/sequencer_service',                     type: bind, bind: {create_host_path: false}                  }
+      - { source: '{{ lez_service_conf }}/sequencer/seq-{{ i }}/sequencer_config.json', target: '/etc/sequencer_service/sequencer_config.json', type: bind, bind: {create_host_path: false}, read_only: true }
+      - { source: '{{ lez_service_conf }}/sequencer/seq-{{ i }}/channel_signing_key',   target: '/etc/sequencer_service/channel_signing_key',   type: bind, bind: {create_host_path: false}, read_only: true }
+      - { source: '{{ lez_service_data }}/sequencer/seq-{{ i }}',                       target: '/var/lib/sequencer_service',                   type: bind, bind: {create_host_path: false}                  }
     environment:
       RUST_LOG: '{{ lez_sequencer_log_level }}'
-    healthcheck:
-      test: ['CMD-SHELL', 'curl -sf -X POST -H "Content-Type: application/json" -d "{}" http://localhost:{{ lez_sequencer_rpc_base_port + i }}/']
-      interval: 10s
-      timeout: 5s
-      retries: 3
-      start_period: 30s
-    command:
-      - 'sequencer_service'
-      - '/etc/sequencer_service/sequencer_config.json'
-{% if lez_sequencer_keys | selectattr('signing_key', 'defined') | list | length > 0 %}
-      - '--signing-key=/etc/sequencer_service/signing_key'
-{% endif %}
-      - '--port={{ lez_sequencer_rpc_base_port + i }}'
-      - '--listen-address=0.0.0.0'
-      - '--metrics-address=0.0.0.0:{{ lez_sequencer_metrics_base_port + i }}'
+      # Image command starts logosctl daemon, loads lez_core and calls start_sequencer with these options.
+      # The first sequencer creates the channel from the config's genesis, the others wait for it.
+      SEQUENCER_START_OPTIONS: >-
+        {{ {
+          'config': '/etc/sequencer_service/sequencer_config.json',
+          'channel_signing_key_file': '/etc/sequencer_service/channel_signing_key',
+          'funding_public_key': lez_sequencer_funding_key,
+          'create_channel': i == 0,
+          'wait_for_channel': i != 0,
+          'rpc_listen_address': '0.0.0.0:' ~ (lez_sequencer_rpc_base_port + i),
+          'metrics_listen_address': '0.0.0.0:' ~ (lez_sequencer_metrics_base_port + i)
+        } | to_json }}
 
 {% endfor %}
   explorer:
