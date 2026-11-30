@@ -30,6 +30,10 @@ lez_blockchain_pow_mining_start: true
 lez_sequencer_cont_name: '{{ lez_service_name }}-sequencer'
 lez_sequencer_cont_tag: '{{ lez_cont_tag }}'
 lez_sequencer_cont_image: 'harbor.status.im/logos-blockchain/logos-execution-zone/sequencer_service:{{ lez_sequencer_cont_tag }}'
+# Runs the sequencer as the lez_core module under logosctl (LEZ >= 0.4.1) instead of the
+# sequencer_service CLI. Use the sequencer_service-logosctl image with it, tagged by lez_core version.
+# Each entry of lez_sequencer_keys then needs a channel_signing_key instead of the CLI's keys.
+lez_sequencer_logosctl: false
 lez_sequencer_count: 1
 lez_sequencer_rpc_base_port: 3040
 lez_sequencer_libp2p_base_port: 4040
@@ -50,7 +54,6 @@ lez_sequencer_config_overrides:
   home: '/var/lib/sequencer_service'
   bedrock_config:
     channel_id:  '{{ lez_sequencer_channel_id  | mandatory }}'
-    funding_key: '{{ lez_sequencer_funding_key | mandatory }}'
     node_url:    'http://blockchain:{{ lez_blockchain_cont_api_port}}'
   gossip:
     listen_addr: '/ip4/0.0.0.0/udp/{{ lez_sequencer_libp2p_base_port + (idx|mandatory) }}/quic-v1'
@@ -63,6 +66,11 @@ lez_sequencer_config_overrides:
           ~ ' format=/ip4/' ~ lez_sequencer_public_ip ~ '/udp/%d/quic-v1'
         )
       }}
+# The CLI sequencer takes the funding key from its config; the logosctl one, whose config rejects
+# unknown fields, takes it as a start option.
+lez_sequencer_config_cli_overrides:
+  bedrock_config:
+    funding_key: '{{ lez_sequencer_funding_key | mandatory }}'
 
 # Indexer
 lez_indexer_cont_name: '{{ lez_service_name }}-indexer'

@@ -28,7 +28,10 @@
   vars:
     seq_config_path: '{{ lez_service_conf }}/sequencer/seq-{{ idx }}/sequencer_config.json'
     lez_config_content: >
-      {{ lez_sequencer_config_extra | combine(lez_sequencer_config_overrides, recursive=true) }}
+      {{ lez_sequencer_config_extra | combine(
+           lez_sequencer_config_overrides,
+           {} if lez_sequencer_logosctl else lez_sequencer_config_cli_overrides,
+           recursive=true) }}
   loop: '{{ lez_sequencer_keys }}'
   loop_control:
     index_var: idx
@@ -49,16 +52,30 @@
     owner: '{{ lez_host_uid }}'
     group: dockremap
     mode: '0600'
-  when: item.signing_key is defined
+  when: item.signing_key is defined and not lez_sequencer_logosctl
   loop: '{{ lez_sequencer_keys }}'
   loop_control:
     index_var: idx
   no_log: true
 
 - name: Write sequencer bedrock signing keys
+  when: not lez_sequencer_logosctl
   copy:
     dest: '{{ lez_service_conf }}/sequencer/seq-{{ idx }}/bedrock_signing_key'
     content: '{{ item.bedrock_signing_key | b64decode }}'
+    owner: '{{ lez_host_uid }}'
+    group: dockremap
+    mode: '0600'
+  loop: '{{ lez_sequencer_keys }}'
+  loop_control:
+    index_var: idx
+  no_log: true
+
+- name: Write sequencer channel signing keys
+  when: lez_sequencer_logosctl
+  copy:
+    dest: '{{ lez_service_conf }}/sequencer/seq-{{ idx }}/channel_signing_key'
+    content: '{{ item.channel_signing_key | mandatory | b64decode }}'
     owner: '{{ lez_host_uid }}'
     group: dockremap
     mode: '0600'
