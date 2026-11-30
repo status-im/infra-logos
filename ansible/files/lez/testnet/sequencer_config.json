@@ -1,205 +1,209 @@
 {
+  "home": "/var/lib/sequencer_service",
   "max_num_tx_in_block": 20,
-  "max_block_size": "1.0 MiB",
   "mempool_max_size": 10000,
+  "mempool_max_per_account": 16,
   "block_create_timeout": "60s",
   "retry_pending_blocks_timeout": "30s",
   "bedrock_config": {
     "auth": null,
     "priority_fee_percent": 12,
+    "stale_refund_slots": 300,
+    "backfill_batch_slots": 10000
+  },
+  "genesis": {
     "channel_params": {
       "minimum_sequencer_stake": 25000000000,
       "posting_timeframe": 900,
       "posting_timeout": 150,
-      "exit_delay": 240
-    }
+      "max_block_size": 1048576,
+      "finality_depth": 1000
+    },
+    "salt": "e692bc022d06ea463c3461a26203f0a1e2c869f37f33f280b5943dd76b6ab274",
+    "actions": [
+      {
+        "stake_sequencer": {
+          "sequencer_key": [
+            9,
+            245,
+            200,
+            191,
+            97,
+            7,
+            78,
+            167,
+            159,
+            45,
+            41,
+            140,
+            142,
+            150,
+            60,
+            0,
+            124,
+            44,
+            155,
+            68,
+            238,
+            23,
+            41,
+            247,
+            44,
+            222,
+            89,
+            80,
+            138,
+            31,
+            95,
+            126
+          ],
+          "ownership_id": "DHZsN1CdPc38dPESmH4FBVbgguKbB3MY36TMZSUPT4Pq",
+          "stake_entry": {
+            "auth_data": "00a4b5877b116ebcba554ddc98995bcbe59b54283bc9d6354dd9b756bb60b70a645debf0ce8099b77ec8c5ab3a393923e9834e12e0264ce7d1bac9b1ce255375ed9649c15c7d301893a0c4772a76f00aed3e7a3f9d6cc2896c45e8a4ad8d1dfdfd5564fb27948ac0fb5bb73f7868dc0d3a929452eb5e8db97dc45ecd362e66395b",
+            "next": "0053df09710b187a218925ea4180cbfa04492a34fa81d1b8a2a73faa2bf5a41ca5"
+          }
+        }
+      },
+      {
+        "stake_sequencer": {
+          "sequencer_key": [
+            132,
+            105,
+            29,
+            61,
+            89,
+            183,
+            177,
+            147,
+            71,
+            118,
+            29,
+            93,
+            162,
+            14,
+            234,
+            21,
+            27,
+            38,
+            135,
+            151,
+            52,
+            250,
+            113,
+            85,
+            182,
+            131,
+            233,
+            93,
+            7,
+            84,
+            18,
+            69
+          ],
+          "ownership_id": "A4AWoYKTfPxwEhMF22qG5XXWWrBn7Kq5v13zfgHna6iN",
+          "stake_entry": {
+            "auth_data": "00cb22b7bb90405ea04bb84fdb0c9d94b8b89f923a8e3d9b60d272390fcacc4eebb04e500ff92d2d260ee743c6458dbcd80953bc1b63a8e1fcdfb8e046b2b41e150c37bf08cd2a1dd44d9f63fac1a73f81819e1264f0c5e5d6079e4291de490f96de727ea62842e3663cf39c585b14a794795c787c18bca3fb82454d4e35e79cb7",
+            "next": "00fc227ec4def2aa725cc800cadc2545715b252b9b4e97197185aa0f9ceac1230f"
+          }
+        }
+      },
+      {
+        "stake_sequencer": {
+          "sequencer_key": [
+            73,
+            20,
+            34,
+            219,
+            83,
+            233,
+            179,
+            162,
+            195,
+            1,
+            89,
+            21,
+            179,
+            227,
+            52,
+            167,
+            208,
+            234,
+            248,
+            169,
+            16,
+            136,
+            114,
+            132,
+            45,
+            170,
+            60,
+            74,
+            164,
+            226,
+            149,
+            6
+          ],
+          "ownership_id": "9pWrQXST3wWDGsWN9DawvZpbSE5Jq8sdM3PMr8MpGgg",
+          "stake_entry": {
+            "auth_data": "00dad15f6d23791c2c9ed133013e2a458acd773a16f0c2489d80251659097156e0e18314afbc80a5c5db44a9b51e6540ce1cb980e98094c56faf867d6ab37d0fc970d4b78277f0d50cf75661181982e30f49084a13ca42cbc78f13a25273608f1a5966056e4a259cb432480d216c307b4260e4ac36a97583ac35fe8b8cc4c8f7fa",
+            "next": "00eed2602912fd6b791a8dfc4b4829099c46a011baa1a0e04f09bdd90f9a334114"
+          }
+        }
+      },
+      {
+        "stake_sequencer": {
+          "sequencer_key": [
+            103,
+            4,
+            230,
+            194,
+            168,
+            124,
+            158,
+            177,
+            252,
+            42,
+            90,
+            249,
+            175,
+            157,
+            242,
+            133,
+            5,
+            100,
+            215,
+            128,
+            164,
+            126,
+            137,
+            20,
+            19,
+            88,
+            244,
+            135,
+            229,
+            28,
+            36,
+            137
+          ],
+          "ownership_id": "5srJZG88fyHbj8odusmozuHGjDjCv1ebM17TALgAEV8X",
+          "stake_entry": {
+            "auth_data": "00320bb6039f091d83e44db5b3b9be4473ee5a357540cc759f6ffba6e88079965346fcc67037152def5f94992f7467074770a1a2929f3aa1627fa303f441d665d2bd96ca16c300a86e2b9655f97d08473415fc11a3fdbaf04b4989741fcfaed25f9de6d6a71722e3d881b4d5fe9057801450b8ede6955c52230d1d9e9346c1a159",
+            "next": "009bbd2c575910964f00813a450179ec9b0b9154d3bc314698d63d76bd122e6248"
+          }
+        }
+      },
+      {
+        "supply_account": {
+          "recipient": {
+            "identified": {
+              "key": "009381fe18c5a71194a5e18c8a4cbafa300af15d86fc2b666ef91d58deb55fe6ed"
+            }
+          },
+          "balance": 50000000000000
+        }
+      }
+    ]
   },
-  "genesis": [
-    {
-      "stake_sequencer": {
-        "sequencer_key": [
-          161,
-          45,
-          163,
-          28,
-          13,
-          241,
-          232,
-          203,
-          210,
-          65,
-          104,
-          34,
-          184,
-          8,
-          100,
-          65,
-          29,
-          16,
-          35,
-          85,
-          224,
-          73,
-          237,
-          197,
-          102,
-          9,
-          176,
-          118,
-          49,
-          34,
-          89,
-          170
-        ],
-        "ownership_public_key": "329acc7267fabd697c1a41aff85e4afc58d18304ce5bc030aeb3953407c9add0",
-        "stake_signature": "89c45ee10d358e2a9b5897aff0d7402444ec16eab6b120455a76be9cea389a23a3c3b672fe3860b38486667001dcbd44c4bb2c5a8d567e597825e739003bafe5"
-      }
-    },
-    {
-      "stake_sequencer": {
-        "sequencer_key": [
-          48,
-          207,
-          208,
-          90,
-          15,
-          213,
-          160,
-          86,
-          22,
-          111,
-          141,
-          51,
-          123,
-          94,
-          64,
-          24,
-          228,
-          10,
-          108,
-          245,
-          23,
-          20,
-          10,
-          128,
-          86,
-          219,
-          33,
-          241,
-          40,
-          149,
-          149,
-          34
-        ],
-        "ownership_public_key": "593a26d8296dd349f4cc6b9a52980e401be74922145fea4e9d62003306f3e8c4",
-        "stake_signature": "a04efc68c29bb1997445bacf5657dc78b9dcdd72f44278be27cbac67b5e1e69576000376c2c533ab808161471c9cdc0bff6a634a9e8527f15d30fa2f3bd3d34f"
-      }
-    },
-    {
-      "stake_sequencer": {
-        "sequencer_key": [
-          6,
-          171,
-          203,
-          129,
-          208,
-          42,
-          103,
-          156,
-          151,
-          86,
-          35,
-          110,
-          28,
-          24,
-          217,
-          8,
-          197,
-          210,
-          232,
-          223,
-          49,
-          138,
-          231,
-          28,
-          60,
-          86,
-          173,
-          3,
-          140,
-          147,
-          142,
-          57
-        ],
-        "ownership_public_key": "03a4d4156de838d842e6d5b9049527758d6b8e64d72c5669042e38a28cc1c9c7",
-        "stake_signature": "a92b8f856847eff6e4d5a9a37b7b5aa63d9c8f205f8424e0e421cbd80d61ea15b04e4e53fe115b3357088f28c876b18951b02460ba86f7c948aacfcd2447791a"
-      }
-    },
-    {
-      "stake_sequencer": {
-        "sequencer_key": [
-          13,
-          39,
-          183,
-          9,
-          11,
-          235,
-          7,
-          19,
-          191,
-          251,
-          250,
-          105,
-          97,
-          220,
-          193,
-          126,
-          7,
-          26,
-          65,
-          9,
-          66,
-          233,
-          214,
-          0,
-          169,
-          108,
-          82,
-          231,
-          74,
-          165,
-          146,
-          168
-        ],
-        "ownership_public_key": "279af4d3e751a94a2bd7c162df24f851d3d3a0cc5d64bef9e23a37ca256f96ef",
-        "stake_signature": "397b4aa1f5f99a05e2820380e4906d918f06fd038e17f9e986384c4f14d5668b7b6747770a86a46f56bc7bc7479dc85cb06f6db4736a8086a284aa87157c21fa"
-      }
-    },
-    {
-      "supply_account": {
-        "account_id": "6iArKUXxhUJqS7kCaPNhwMWt3ro71PDyBj7jwAyE2VQV",
-        "balance": 10000
-      }
-    },
-    {
-      "supply_account": {
-        "account_id": "7wHg9sbJwc6h3NP1S9bekfAzB8CHifEcxKswCKUt3YQo",
-        "balance": 20000
-      }
-    },
-    {
-      "supply_account": {
-        "account_id": "61EsoYN6gvTLkveh1YSTMG3yJkncpHy5EGmxhSK4ew29",
-        "balance": 10000
-      }
-    },
-    {
-      "supply_account": {
-        "account_id": "3m6HQmCgmAvsxZtxAHPqqEqoBG4335fCG8TzxigyW7rE",
-        "balance": 20000
-      }
-    }
-  ],
-  "cross_zone": null,
-  "metrics_address": "0.0.0.0:9000"
+  "metrics_listen_address": "0.0.0.0:9000"
 }
