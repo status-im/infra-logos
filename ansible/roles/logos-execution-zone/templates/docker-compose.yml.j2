@@ -42,3 +42,64 @@ services:
     post_start:
       - command: /bin/bash -c '{{ lez_blockchain_pow_mining_start_script }} &'
 {% endif %}
+
+  indexer:
+    container_name: '{{ lez_indexer_cont_name }}'
+    image: '{{ lez_indexer_cont_image }}'
+    restart: 'always'
+    depends_on:
+      - blockchain
+    ports:
+      - '{{ lez_indexer_cont_port }}:{{ lez_indexer_cont_port }}/tcp'
+    volumes:
+      - { source: '{{ lez_indexer_config_path }}', target: '/etc/indexer_service/indexer_config.json', type: bind, bind: {create_host_path: false}, read_only: true }
+      - { source: '{{ lez_indexer_cont_vol }}',    target: '/var/lib/indexer_service',                 type: bind, bind: {create_host_path: false}                  }
+    command:
+      - 'indexer_service'
+      - '/etc/indexer_service/indexer_config.json'
+      - '--data-dir=/var/lib/indexer_service'
+      - '--port={{ lez_indexer_cont_port }}'
+
+{% for i in range(lez_sequencer_count) %}
+  sequencer-{{ i }}:
+    container_name: '{{ lez_sequencer_cont_name }}-{{ i }}'
+    image: '{{ lez_sequencer_cont_image }}'
+    restart: 'always'
+    depends_on:
+      - indexer
+      - blockchain
+    ports:
+      - '{{ lez_sequencer_rpc_base_port + i }}:{{ lez_sequencer_rpc_base_port + i }}/tcp'
+      - '{{ lez_sequencer_libp2p_base_port + i }}:{{ lez_sequencer_libp2p_base_port + i }}/udp'
+      - '{{ lez_sequencer_metrics_base_port + i }}:{{ lez_sequencer_metrics_base_port + i }}/tcp'
+    volumes:
+      - { source: '{{ lez_service_conf }}/sequencer/seq-{{ i }}/sequencer_config.json', target: '/etc/sequencer_service/sequencer_config.json', type: bind, bind: {create_host_path: false}, read_only: true }
+      - { source: '{{ lez_service_conf }}/sequencer/seq-{{ i }}/channel_signing_key',   target: '/etc/sequencer_service/channel_signing_key',   type: bind, bind: {create_host_path: false}, read_only: true }
+      - { source: '{{ lez_service_data }}/sequencer/seq-{{ i }}',                       target: '/var/lib/sequencer_service',                   type: bind, bind: {create_host_path: false}                  }
+    environment:
+      RUST_LOG: '{{ lez_sequencer_log_level }}'
+      # Image command starts logosctl daemon, loads lez_core and calls start_sequencer with these options.
+      # The first sequencer creates the channel from the config's genesis, the others wait for it.
+      SEQUENCER_START_OPTIONS: >-
+        {{ {
+          'config': '/etc/sequencer_service/sequencer_config.json',
+          'channel_signing_key_file': '/etc/sequencer_service/channel_signing_key',
+          'funding_public_key': lez_sequencer_funding_key,
+          'create_channel': i == 0,
+          'wait_for_channel': i != 0,
+          'rpc_listen_address': '0.0.0.0:' ~ (lez_sequencer_rpc_base_port + i),
+          'metrics_listen_address': '0.0.0.0:' ~ (lez_sequencer_metrics_base_port + i)
+        } | to_json }}
+
+{% endfor %}
+  explorer:
+    container_name: '{{ lez_explorer_cont_name }}'
+    image: '{{ lez_explorer_cont_image }}'
+    restart: 'always'
+    depends_on:
+      - indexer
+    ports:
+      - '{{ lez_explorer_cont_port }}:{{ lez_explorer_cont_port }}/tcp'
+    environment:
+      INDEXER_RPC_URL: 'http://indexer:{{ lez_indexer_cont_port }}'
+      LEPTOS_SITE_ADDR: '0.0.0.0:{{ lez_explorer_cont_port }}'
