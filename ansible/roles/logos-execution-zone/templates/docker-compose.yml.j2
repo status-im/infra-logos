@@ -11,6 +11,7 @@ services:
       - 'init-config'
       - '--output={{ lez_blockchain_config_file_path }}'
       - '--log-level=debug'
+      - '--http-allowed-host=blockchain'
       - '--state-path={{ lez_blockchain_state_path }}'
       - '--keystore={{ lez_blockchain_keystore_file_path }}'
       - '--net-port={{ lez_blockchain_cont_swarm_port }}'
