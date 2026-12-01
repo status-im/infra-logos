@@ -26,29 +26,43 @@ logos_node_metrics_port: 8008
 
 # --- Delivery ---
 
-logos_node_delivery_key: '{{ lookup("vault", "node/delivery/nodekeys", field=hostname) }}'
-logos_node_delivery_mix_key: '{{ lookup("vault", "node/delivery/mixkeys", field=hostname) }}'
+logos_node_delivery_key: '{{ lookup("vault", "node/delivery/nodekeys", field=inventory_hostname) }}'
+logos_node_delivery_mix_key: '{{ lookup("vault", "node/delivery/mixkeys", field=inventory_hostname) }}'
+logos_node_libp2p_key: '{{ lookup("vault", "node/delivery/libp2pkeys", field=inventory_hostname) }}'
 
 logos_node_delivery_cluster_id: 2
 logos_node_delivery_num_shards_in_network: 8
 logos_node_delivery_dns4_domain_name: '{{ dns_entry }}'
 
 logos_node_delivery_protocols_enabled: ['relay', 'store', 'filter', 'lightpush', 'mix']
-logos_node_delivery_discv5: true
-logos_node_delivery_kad_discovery: true
+logos_node_delivery_discv5: false
+logos_node_delivery_kad_discovery: false
+logos_node_delivery_kad_discovery_plugin_enabled: true
 
 logos_node_delivery_max_connections: 300
 
 logos_node_delivery_p2p_tcp_port: 30303
 logos_node_delivery_discv5_udp_port: 9000
 logos_node_delivery_websocket_port: 8000
+logos_node_delivery_kad_discovery_plugin_p2p_tcp_port: 30304
 
 logos_node_delivery_websocket_enabled: false
 logos_node_delivery_websocket_secure_enabled: false
 logos_node_delivery_websocket_domain: '{{ dns_entry }}'
 
-logos_node_delivery_store_db_url: 'postgres://node:{{ lookup("vault", "node/delivery/db", field="db-password") }}@node-db-01.{{ ansible_domain }}.wg:5432/node'
+logos_node_delivery_store_db_url: 'postgres://node:{{ lookup("vault", "node/delivery/db", field="db-password") }}@node-db-01.{{ ansible_domain }}.wg.internal:5432/node'
 logos_node_delivery_store_retention_policy: 'time:259200;size:50GB'
+
+# Kademlia bootstrap - libp2p_module, populate after first deploy
+logos_node_libp2p_nodes:
+  - '/dns4/node-01.do-ams3.logos.test.status.im/tcp/30304/p2p/16Uiu2HAmPRGrrnz7MuSedbQhyPcSq3WhcEU8UoEL4i3F2P1n2zah'
+  - '/dns4/node-02.do-ams3.logos.test.status.im/tcp/30304/p2p/16Uiu2HAkx5NJcdztNbY9PXzkebJczz5hPLMzKxwEPUFT6Qzzxsxt'
+  - '/dns4/node-01.gc-us-central1-a.logos.test.status.im/tcp/30304/p2p/16Uiu2HAmPWyVUVYcMQkfUfUvUf1p41k1juvennoTBdRbYnoRUuPS'
+  - '/dns4/node-02.gc-us-central1-a.logos.test.status.im/tcp/30304/p2p/16Uiu2HAmNc1nzAbk5kDRXXUMYNDsJmrHampys3c85VxeCCGn7wLL'
+  - '/dns4/node-01.ac-cn-hongkong-c.logos.test.status.im/tcp/30304/p2p/16Uiu2HAmUPTW6pFsYi77gtaVEcSgnt9YGbFnWveGVoek2F1dXRe1'
+  - '/dns4/node-02.ac-cn-hongkong-c.logos.test.status.im/tcp/30304/p2p/16Uiu2HAm7fSsQ1Vhp9zyoGgJtiU4HfD8ciLtKiUV7C8W6asHucwq'
+logos_node_delivery_kad_bootstrap_nodes: >-
+  {{ logos_node_libp2p_nodes | reject("search", "/dns4/" ~ dns_entry ~ "/") | list }}
 
 logos_node_delivery_rln_enabled: true
 logos_node_delivery_rln_validation_enabled: false
@@ -56,25 +70,17 @@ logos_node_delivery_rln_registry_id: 'logos:testnet:841312e989c77e3f6f58a5d880a8
 logos_node_delivery_rln_epoch_size_sec: 600
 logos_node_delivery_rln_sequencer_url: 'http://209.38.241.182:3240/'
 
-logos_node_delivery_kad_bootstrap_nodes:
-  - '/dns4/node-01.do-ams3.logos.test.status.im/tcp/30303/p2p/16Uiu2HAmQ9X2xDfPG3uL77V9piYDhjq14JhKCtcmNYsTMKNqrKCj'
-  - '/dns4/node-02.do-ams3.logos.test.status.im/tcp/30303/p2p/16Uiu2HAmB8NYprrfQrgWVzsJtYWkfjsXbmJEGNMG6othXsQ53BwG'
-  - '/dns4/node-01.gc-us-central1-a.logos.test.status.im/tcp/30303/p2p/16Uiu2HAmF8WtwGPmeGHgYAX2277jHgy5cW9F7zsB8EqUjBZQAZQ3'
-  - '/dns4/node-02.gc-us-central1-a.logos.test.status.im/tcp/30303/p2p/16Uiu2HAmUuXhUW9bdJpzN1kfDziFiUZo4bszTk66cvr7uuyCHXR7'
-  - '/dns4/node-01.ac-cn-hongkong-c.logos.test.status.im/tcp/30303/p2p/16Uiu2HAmL3oU95jh1BZHozn3uNhx8HEneirgr8M1jEAapzXGDqRF'
-  - '/dns4/node-02.ac-cn-hongkong-c.logos.test.status.im/tcp/30303/p2p/16Uiu2HAm28CoBZjpyxsanC8tQpbvZ7bZJnVYuB1EgFzb571qpWsV'
-
 # --- Storage ---
 
-logos_node_storage_key: '{{ lookup("vault", "node/storage/nodekeys", field=hostname) }}'
+logos_node_storage_key: '{{ lookup("vault", "node/storage/nodekeys", field=inventory_hostname) }}'
 
 logos_node_storage_tcp_port: 8070
 logos_node_storage_disc_port: 9090
 logos_node_storage_nat: 'extip:{{ logos_node_public_address }}'
 logos_node_storage_max_peers: 160
 
-# RS nodes only, upload endpoint for package CI
-logos_node_storage_api_enabled: "{{ logos_node_storage_role == 'rs' }}"
+# Upload endpoint for package CI
+logos_node_storage_api_enabled: true
 logos_node_storage_api_port: 8091
 logos_node_storage_api_bindaddr: '0.0.0.0'
 logos_node_storage_api_domain: '{{ dns_entry }}'
@@ -83,44 +89,16 @@ logos_node_storage_data_dir: '/data'
 logos_node_storage_quota: 21474836480
 logos_node_storage_block_ttl: '4w2d'
 
-# Mix-Proxy network (minimum 4 MP nodes, first one bootstraps)
-logos_node_storage_mix_enabled: true
-logos_node_storage_mp_nodes:
-  - node-01.do-ams3.logos.test
-  - node-02.do-ams3.logos.test
-  - node-01.gc-us-central1-a.logos.test
-  - node-01.ac-cn-hongkong-c.logos.test
-
 logos_node_storage_first_node: 'node-01.do-ams3.logos.test'
-logos_node_storage_role: "{{ 'mp' if inventory_hostname in logos_node_storage_mp_nodes else 'rs' }}"
-logos_node_storage_no_bootstrap: "{{ inventory_hostname == logos_node_storage_first_node }}"
 
-logos_node_storage_bootstrap_nodes:
-  - 'spr:CiUIAhIhAn67-cPFkDpqyeTEjDPbhtN8NUxt9S-niBc5QRLyc2xrEgIDARpJCicAJQgCEiECfrv5w8WQOmrJ5MSMM9uG03w1TG31L6eIFzlBEvJzbGsQ3LWT0gYaCwoJBLKAjM6RAiOCGgsKCQSygIzOkQIjgipHMEUCIQDX2BuLjlWusHeQC-bI50ynRHSXfchFSSFfup2NFHB3dwIgLEUpNwVgcaP7Rj_GkClm3pmQ1KSqB1GeaKDbipsZJ3o'
-
-logos_node_storage_dht_mix_proxy:
-  - 'spr:CiUIAhIhAn67-cPFkDpqyeTEjDPbhtN8NUxt9S-niBc5QRLyc2xrEgIDARpHCicAJQgCEiECfrv5w8WQOmrJ5MSMM9uG03w1TG31L6eIFzlBEvJzbGsQ3LWT0gYaCgoIBLKAjM4GH4YaCgoIBLKAjM4GH4YqRjBEAiAmqkomC7tsg69lRWS6_XTgeijxIubmY2ANxqMDsKJjtwIgJVGiddoVsEAR0tAGIYnSwb5BAp4B-NGDQ8G8Yrh7PKs'  # node-01.do-ams3.logos.test
-  - 'spr:CiUIAhIhA_aTx0w5sTTjM1GEgYYDd1cbzpzGQZ8eiqL77znxAunKEgIDARpHCicAJQgCEiED9pPHTDmxNOMzUYSBhgN3VxvOnMZBnx6KovvvOfEC6coQ6riT0gYaCgoIBIHU3SwGH4YaCgoIBIHU3SwGH4YqRjBEAiBcVYRRPsMAF3A3rHKQZuN3PHVrnc_ZuUJaFPkw39az2gIgRbR7OmtNaXghJ1x0_sU0598Ggo5GPUG3V78BuePTNjc'  # node-02.do-ams3.logos.test
-  - 'spr:CiUIAhIhAph_ARtkKQwuVAqmTaccbMpF5q2Ub3rOI8AO8jNJPqU_EgIDARpHCicAJQgCEiECmH8BG2QpDC5UCqZNpxxsykXmrZRves4jwA7yM0k-pT8Q-raT0gYaCgoIBCJGPMkGH4YaCgoIBCJGPMkGH4YqRzBFAiEAxB4O-5HpmKKYF9bmy2nxn92C05sU_jHk-Ndw2EC_u2gCICS1Tuv9A4H9654k4B1RvLWD4aFcUI2Id1q4utgEBxxh'  # node-01.gc-us-central1-a.logos.test
-  - 'spr:CiUIAhIhAr0XuiYSeu54D9yrXkzAhdOMfB8HB7ym0kzrGxL7-8fQEgIDARpHCicAJQgCEiECvRe6JhJ67ngP3KteTMCF04x8HwcHvKbSTOsbEvv7x9AQkLOT0gYaCgoIBC9MqLoGH4YaCgoIBC9MqLoGH4YqRjBEAiAPIvPSApwhegTNADOM41tQ9vLz9M17087_1liFz-yidwIgWUw1bQCzlPPUGXICbv4LOr3hXyyQIWcyXfbgQ2sl694'  # node-01.ac-cn-hongkong-c.logos.test
-
-logos_node_storage_mix_pool_relays:
-  - peerId: '16Uiu2HAm3xPbYz2zsq5XVGDCMqKhhNXZWyYV6WLVv3yzzUiRJWnW'
-    multiAddr: '/ip4/178.128.140.206/tcp/8070'
-    mixPubKey: '7da7478099878e16e1ae64d8d92f3ac5a033d309202672f38c4b23580029c935'
-    libp2pPubKey: '027ebbf9c3c5903a6ac9e4c48c33db86d37c354c6df52fa78817394112f2736c6b'
-  - peerId: '16Uiu2HAmVFXLh9fs5mExDDwzsah2rWdiHR2Fy3cPmF5xPx29vrbB'
-    multiAddr: '/ip4/129.212.221.44/tcp/8070'
-    mixPubKey: 'a2e5d0dd654b1fee41e20ff6db666b3d1281462fb5d1d72b3e6adbad03cc1d02'
-    libp2pPubKey: '03f693c74c39b134e333518481860377571bce9cc6419f1e8aa2fbef39f102e9ca'
-  - peerId: '16Uiu2HAm5gxGojS6RFjK9jUm6QiKb1Vjnx81iQkfhSTXTzXWmJd4'
-    multiAddr: '/ip4/34.70.60.201/tcp/8070'
-    mixPubKey: '88225286ed1ac06bfaa557a6100d16c9d231d4385cec63978bdafcf03d503e2f'
-    libp2pPubKey: '02987f011b64290c2e540aa64da71c6cca45e6ad946f7ace23c00ef233493ea53f'
-  - peerId: '16Uiu2HAm89p258CC7dWuHBvhK7oXK7d37oCsVH8kFsa2nxH6rT9Z'
-    multiAddr: '/ip4/47.76.168.186/tcp/8070'
-    mixPubKey: '752e5fad795b8795d5db1442148a64fe21c7ffb54017ee3656ae42b4f102f217'
-    libp2pPubKey: '02bd17ba26127aee780fdcab5e4cc085d38c7c1f0707bca6d24ceb1b12fbfbc7d0'
+# Bootstrap SPR (from logos_node_storage_first_node)
+logos_node_storage_bootstrap_nodes: >-
+  {{
+    [] if inventory_hostname == logos_node_storage_first_node
+    else [
+      'spr:CiUIAhIhA7UtihCBBJeqGrXgdakMwFq6zKED3cWgWjhlBqTfllcQEgIDARqNAQonACUIAhIhA7UtihCBBJeqGrXgdakMwFq6zKED3cWgWjhlBqTfllcQEJT1ttgGGgoKCASygIzOBpdZGlAKTgSygIzOBpdZgYDAAUEDtS2KEIEEl6oateB1qQzAWrrMoQPdxaBaOGUGpN-WVxAHlMr9Swbv-6PvVxgz--Ngf3YMTm62hrmgGbKlyJ6kbipHMEUCIQDalTdBoLOCDraRVobro2ci8bWUdIkfG-eL8iMGoFpuQAIgf2nzZdT2VppORro9AcKFdZWDrWLwss7Hs6zENf58Tv4'
+    ]
+  }}
 
 # Content preload (RS nodes only)
 logos_node_storage_preload_content:
@@ -132,15 +110,24 @@ logos_node_storage_preload_content:
 logos_node_blockchain_deployment: 'testnet'
 logos_node_blockchain_peer_response_timeout: 30000
 
-logos_node_blockchain_node_key: '{{ lookup("vault", "node/blockchain/nodekeys", field=hostname) }}'
-logos_node_blockchain_blend_signing_key: '{{ lookup("vault", "node/blockchain/blend-signing", field=hostname) }}'
-logos_node_blockchain_blend_zk_key: '{{ lookup("vault", "node/blockchain/blend-zk", field=hostname) }}'
-logos_node_blockchain_funding_pk: '{{ lookup("vault", "node/blockchain/funding", field=hostname) }}'
-logos_node_blockchain_voucher_master_key: '{{ lookup("vault", "node/blockchain/voucher", field=hostname) }}'
-logos_node_blockchain_kms_blend_signing: '{{ lookup("vault", "node/blockchain/kms-blend-signing", field=hostname) }}'
-logos_node_blockchain_kms_funding: '{{ lookup("vault", "node/blockchain/kms-funding", field=hostname) }}'
-logos_node_blockchain_kms_voucher: '{{ lookup("vault", "node/blockchain/kms-voucher", field=hostname) }}'
-logos_node_blockchain_kms_blend_zk: '{{ lookup("vault", "node/blockchain/kms-blend-zk", field=hostname) }}'
+logos_node_blockchain_node_key: '{{ lookup("vault", "node/blockchain/nodekeys", field=inventory_hostname) }}'
+logos_node_blockchain_blend_signing_key: '{{ lookup("vault", "node/blockchain/blend-signing", field=inventory_hostname) }}'
+logos_node_blockchain_blend_zk_key: '{{ lookup("vault", "node/blockchain/blend-zk", field=inventory_hostname) }}'
+logos_node_blockchain_funding_pk: '{{ lookup("vault", "node/blockchain/funding", field=inventory_hostname) }}'
+logos_node_blockchain_voucher_master_key: '{{ lookup("vault", "node/blockchain/voucher", field=inventory_hostname) }}'
+logos_node_blockchain_kms_blend_signing: '{{ lookup("vault", "node/blockchain/kms-blend-signing", field=inventory_hostname) }}'
+logos_node_blockchain_kms_funding: '{{ lookup("vault", "node/blockchain/kms-funding", field=inventory_hostname) }}'
+logos_node_blockchain_kms_voucher: '{{ lookup("vault", "node/blockchain/kms-voucher", field=inventory_hostname) }}'
+logos_node_blockchain_kms_blend_zk: '{{ lookup("vault", "node/blockchain/kms-blend-zk", field=inventory_hostname) }}'
+# logos_node_blockchain_node_key: ''
+# logos_node_blockchain_blend_signing_key: ''
+# logos_node_blockchain_blend_zk_key: ''
+# logos_node_blockchain_funding_pk: ''
+# logos_node_blockchain_voucher_master_key: ''
+# logos_node_blockchain_kms_blend_signing: ''
+# logos_node_blockchain_kms_funding: ''
+# logos_node_blockchain_kms_voucher: ''
+# logos_node_blockchain_kms_blend_zk: ''
 
 logos_node_blockchain_swarm_port: 3000
 logos_node_blockchain_blend_port: 3400
@@ -198,15 +185,16 @@ logos_node_storage_api_ports:
   - { port: '443', comment: 'storage API' }
 
 logos_node_base_ports:
-  - { port: '{{ logos_node_metrics_port }}',             comment: 'logos node metrics',    ipset: 'hq.metrics', iifname: 'wg0' }
-  - { port: '{{ logos_node_delivery_p2p_tcp_port }}',    comment: 'delivery libp2p' }
-  - { port: '{{ logos_node_delivery_discv5_udp_port }}', comment: 'delivery discv5',       protocol: 'udp' }
-  - { port: '{{ logos_node_delivery_websocket_port }}',  comment: 'delivery WSS' }
-  - { port: '{{ logos_node_storage_tcp_port }}',         comment: 'storage libp2p' }
-  - { port: '{{ logos_node_blockchain_swarm_port }}',    comment: 'blockchain swarm',      protocol: 'udp' }
-  - { port: '{{ logos_node_blockchain_blend_port }}',    comment: 'blockchain blend',      protocol: 'udp' }
-  - { port: '{{ logos_node_blockchain_api_port }}',      comment: 'blockchain API for BI', ipset: 'bi.prod', iifname: 'wg0' }
-  - { port: '{{ logos_node_blockchain_api_port }}',      comment: 'blockchain API for BI', ipset: 'bi.test', iifname: 'wg0' }
+  - { port: '{{ logos_node_metrics_port }}',                               comment: 'logos node metrics',    ipset: 'hq.metrics', iifname: 'wg0' }
+  - { port: '{{ logos_node_delivery_p2p_tcp_port }}',                      comment: 'delivery libp2p' }
+  - { port: '{{ logos_node_delivery_discv5_udp_port }}',                   comment: 'delivery discv5',       protocol: 'udp' }
+  - { port: '{{ logos_node_delivery_websocket_port }}',                    comment: 'delivery WSS' }
+  - { port: '{{ logos_node_delivery_kad_discovery_plugin_p2p_tcp_port }}', comment: 'Kademlia' }
+  - { port: '{{ logos_node_storage_tcp_port }}',                           comment: 'storage libp2p' }
+  - { port: '{{ logos_node_blockchain_swarm_port }}',                      comment: 'blockchain swarm',      protocol: 'udp' }
+  - { port: '{{ logos_node_blockchain_blend_port }}',                      comment: 'blockchain blend',      protocol: 'udp' }
+  - { port: '{{ logos_node_blockchain_api_port }}',                        comment: 'blockchain API for BI', ipset: 'bi.prod', iifname: 'wg0' }
+  - { port: '{{ logos_node_blockchain_api_port }}',                        comment: 'blockchain API for BI', ipset: 'bi.test', iifname: 'wg0' }
 
 open_ports_list:
   logos-node: >-

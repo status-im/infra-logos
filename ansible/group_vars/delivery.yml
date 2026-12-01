@@ -62,12 +62,12 @@ logos_node_delivery_store_retention_policy: 'time:259200;size:50GB'
 
 # Kademlia bootstrap - libp2p_module, populate after first deploy
 logos_node_libp2p_nodes:
-  - '/dns4/delivery-01.do-ams3.logos.dev.status.im/tcp/30304/p2p/16Uiu2HAm1YeKNp72mcWY3GD2FdkGLk85XVBHMpuGooPNEuzW5Ajc'
-  - '/dns4/delivery-02.do-ams3.logos.dev.status.im/tcp/30304/p2p/16Uiu2HAm885xc8JetRzjKpgGTSb2WN7DoS3hFpCDjQhWoieR7dyS'
-  - '/dns4/delivery-01.gc-us-central1-a.logos.dev.status.im/tcp/30304/p2p/16Uiu2HAmBPzDQQ43Nwr8cTtGF4aCACZq4HoGrHpDj9bQDT7fB5mm'
-  - '/dns4/delivery-02.gc-us-central1-a.logos.dev.status.im/tcp/30304/p2p/16Uiu2HAmGRHVRJRUCwng69ynaicTKwtSZZpUdLYEyKcmzaZ936XT'
-  - '/dns4/delivery-01.ac-cn-hongkong-c.logos.dev.status.im/tcp/30304/p2p/16Uiu2HAkvoH9inWGTmVxL4TDKYFqNZEfoLP3zmeuNSVkiknkTbPF'
-  - '/dns4/delivery-02.ac-cn-hongkong-c.logos.dev.status.im/tcp/30304/p2p/16Uiu2HAmGBJ6wbRC2QGJreX3bA25g5yhMFajNVVKM9483CgcPkSu'
+  - '/dns4/delivery-01.do-ams3.logos.dev.status.im/tcp/30304/p2p/16Uiu2HAmKYzoQ6DTm4yaJVCCA9dYyjnXhG3Ze9h8fbGYiPZY9E3J'
+  - '/dns4/delivery-02.do-ams3.logos.dev.status.im/tcp/30304/p2p/16Uiu2HAm58RfEGocJFHmcfvu92dc7dbYRCrrLHhX3k5PFyF5h7sR'
+  - '/dns4/delivery-01.gc-us-central1-a.logos.dev.status.im/tcp/30304/p2p/16Uiu2HAmJYZBvD2xZHqMmDb5vV5c82Dyz9gSc5MrRFLnigvGfnjm'
+  - '/dns4/delivery-02.gc-us-central1-a.logos.dev.status.im/tcp/30304/p2p/16Uiu2HAkwghod8vyCD7atQR8QWEweTVgtXAckr9tXYDq9zKA9zMJ'
+  - '/dns4/delivery-01.ac-cn-hongkong-c.logos.dev.status.im/tcp/30304/p2p/16Uiu2HAm14nnpPRL8TEgJipCN9cm2oG7JAfvVj7cg1sYic76EEhV'
+  - '/dns4/delivery-02.ac-cn-hongkong-c.logos.dev.status.im/tcp/30304/p2p/16Uiu2HAky2TSoAdg1UUBj8yNduw5AjBUVpYoameUyP1B7hW2CjNR'
 logos_node_delivery_kad_bootstrap_nodes: >-
   {{ logos_node_libp2p_nodes | reject("search", "/dns4/" ~ dns_entry ~ "/") | list }}
 
