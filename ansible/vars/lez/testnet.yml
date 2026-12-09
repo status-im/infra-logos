@@ -52,10 +52,10 @@ nginx_sites:
 # Firewall
 open_ports_list:
   nginx:
-    - { port: [80, 443], proto: 'tcp', comment: 'Nginx and Certbot' }
+    - { port: [80, 443], protocol: 'tcp', comment: 'Nginx and Certbot' }
 
   lez-testnet-blockchain:
-    - { port: '{{ lez_blockchain_cont_swarm_port }}', proto: tcp, comment: 'Logos Blockchain Swarm ({{ lez_name }})' }
+    - { port: '{{ lez_blockchain_cont_swarm_port }}', protocol: 'tcp',                  comment: 'Logos Blockchain Swarm ({{ lez_name }})' }
     - { port: '{{ lez_blockchain_cont_api_port }}',   ipset: 'bi.test', iifname: 'wg0', comment: 'BI data extraction ({{ lez_name }})' }
     - { port: '{{ lez_sequencer_rpc_base_port }}',    ipset: 'bi.test', iifname: 'wg0', comment: 'BI data extraction ({{ lez_name }})' }
     - { port: '{{ lez_indexer_cont_port }}',          ipset: 'bi.test', iifname: 'wg0', comment: 'BI data extraction ({{ lez_name }})' }
@@ -65,6 +65,6 @@ open_ports_list:
 
   lez-testnet-sequencer:
     - { port: '{{ lez_sequencer_libp2p_base_port }}-{{ lez_sequencer_libp2p_base_port + lez_sequencer_count }}',
-        comment: 'Sequencer libp2p ({{ lez_name }})',  proto: udp }
+        comment: 'Sequencer libp2p ({{ lez_name }})',  protocol: 'udp' }
     - { port: '{{ lez_sequencer_metrics_base_port }}-{{ lez_sequencer_metrics_base_port + lez_sequencer_count }}',
         comment: 'Sequencer metrics ({{ lez_name }})', ipset: 'hq.metrics', iifname: 'wg0' }
