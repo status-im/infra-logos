@@ -23,10 +23,6 @@
   src: git@github.com:status-im/infra-role-certbot.git
   version: 8b5f4ed137e399a33c10b7ffbeaacb6e0c52fcb1
 
-- name: infra-role-nim-waku
-  src: git@github.com:status-im/infra-role-nim-waku.git
-  version: ef2fb8f244c6256561d00571bb620847db4c4022
-
 - name: infra-role-postgres-ha
   src: git@github.com:status-im/infra-role-postgres-ha.git
   version: b16e99e3a98406379aa3a70b7652d8b184e62b5e
