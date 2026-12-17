@@ -11,7 +11,7 @@ logos_node_log_level: 'DEBUG'
 logos_node_watchtower_enabled: true
 
 # Node identity
-logos_node_storage_key: '{{ lookup("vault", "storage/nodekeys", field=hostname) }}'
+logos_node_storage_key: '{{ lookup("vault", "storage/nodekeys", field=inventory_hostname) }}'
 
 # Modules: storage only
 logos_node_modules: ['storage_module']
@@ -24,8 +24,8 @@ logos_node_storage_tcp_port: 8080
 logos_node_storage_nat: 'extip:{{ logos_node_public_address }}'
 logos_node_metrics_port: 8008
 
-# Storage API (RS nodes only)
-logos_node_storage_api_enabled: "{{ logos_node_storage_role == 'rs' }}"
+# Storage API
+logos_node_storage_api_enabled: true
 logos_node_storage_api_port: 8091
 logos_node_storage_api_bindaddr: '0.0.0.0'
 logos_node_storage_api_domain: '{{ dns_entry }}'
@@ -33,46 +33,16 @@ logos_node_storage_api_domain: '{{ dns_entry }}'
 # Storage config
 logos_node_storage_data_dir: '/data'
 
-# Mix-Proxy network (minimum 4 MP nodes, first one bootstraps)
-logos_node_storage_mp_nodes:
-  - storage-01.do-ams3.logos.dev
-  - storage-02.do-ams3.logos.dev
-  - storage-01.gc-us-central1-a.logos.dev
-  - storage-01.ac-cn-hongkong-c.logos.dev
-
 logos_node_storage_first_node: 'storage-01.do-ams3.logos.dev'
-logos_node_storage_role: "{{ 'mp' if inventory_hostname in logos_node_storage_mp_nodes else 'rs' }}"
-logos_node_storage_no_bootstrap: "{{ inventory_hostname == logos_node_storage_first_node }}"
 
 # Bootstrap SPR (from logos_node_storage_first_node)
-logos_node_storage_bootstrap_nodes:
-  - 'spr:CiUIAhIhA11LamlswboRlyrpEXBubPQAr2WRmqjgWRC4JsvFptrCEgIDARpJCicAJQgCEiEDXUtqaWzBuhGXKukRcG5s9ACvZZGaqOBZELgmy8Wm2sIQxJeK0gYaCwoJBBiQTsiRAiOCGgsKCQQYkE7IkQIjgipHMEUCIQDOuJ51pGEw3Vj8p3n5UBxNuR5RyBVZ6LtkQi5saCFrtwIgAx6bF95oE6icVUFg4tp8AWDFHhAv3o2iGGNy_qQV5TY'
-
-# TCP SPRs from all MP nodes (for RS dht-mix-proxy)
-logos_node_storage_dht_mix_proxy:
-  - 'spr:CiUIAhIhA11LamlswboRlyrpEXBubPQAr2WRmqjgWRC4JsvFptrCEgIDARpHCicAJQgCEiEDXUtqaWzBuhGXKukRcG5s9ACvZZGaqOBZELgmy8Wm2sIQxJeK0gYaCgoIBBiQTsgGH5AaCgoIBBiQTsgGH5AqRjBEAiBky7e5AIKAV0xeWqshEKBNxAtaJes1XZA4HWEPOsBn7wIgGv9SO_M9xg11BndxFogxTwyX1PBgyEmN-dERKSufOcs'
-  - 'spr:CiUIAhIhAzZMgD-qjJe5tlKjSoF78qo7MM4sxRSLWPmgkye9R6YsEgIDARpHCicAJQgCEiEDNkyAP6qMl7m2UqNKgXvyqjswzizFFItY-aCTJ71HpiwQm5mK0gYaCgoIBLymyHcGH5AaCgoIBLymyHcGH5AqRjBEAiBPTZUvON0ylEwPI-V5ssAxoG_jaeB2frlYR9DWUKTlxQIgcWal583gfSZWyispl9zJmu6UoKtsI4npImnWzSBPlDY'
-  - 'spr:CiUIAhIhAwi_g5xHmn-aLe9OVMxOaBADpkjm2uiQItF5cUbCqLQ9EgIDARpHCicAJQgCEiEDCL-DnEeaf5ot705UzE5oEAOmSOba6JAi0XlxRsKotD0QjpiK0gYaCgoIBCIq5jsGH5AaCgoIBCIq5jsGH5AqRjBEAiA0Za6KcO4hPCiDAIFgrrm9nUXTUOh3NcQa5uDzPjLpPQIgA4XJdVFfwpvSLWla3orH81N5dByZezALyTinuuIzsKE'
-  - 'spr:CiUIAhIhAuc7v0KnrAyWlwcAw72SvOxVDRG0yAA3ldfwAz6ArdCOEgIDARpHCicAJQgCEiEC5zu_QqesDJaXBwDDvZK87FUNEbTIADeV1_ADPoCt0I4Q_ZaK0gYaCgoIBC_u5W8GH5AaCgoIBC_u5W8GH5AqRzBFAiEAyghuJc4f916ZLwha7n0aoKHPEYcoChf9QHaewcgHtCsCIHVFatemdA3GTmlijPafVtuuMbUMhKp6FxVMtXA-Sr7O'
-
-# Mix pool relays (for RS mix-pool)
-logos_node_storage_mix_pool_relays:
-  - peerId: '16Uiu2HAmJwAxtuRLfjP1SfjE7EWWr6zExFBFVLnUnTsc28fmvrpq'
-    multiAddr: '/ip4/24.144.78.200/tcp/8080'
-    mixPubKey: 'd2bad8ab91f9a63c8a60b1e305fc1045224891ed00719ada2991abe9bc627540'
-    libp2pPubKey: '035d4b6a696cc1ba11972ae911706e6cf400af65919aa8e05910b826cbc5a6dac2'
-  - peerId: '16Uiu2HAmGJx2MWRH66M2A1RcD5TcY5Z2kReNdddpF9kRyfykBFwy'
-    multiAddr: '/ip4/188.166.200.119/tcp/8080'
-    mixPubKey: '410d987b608e5164ec1748b964a0ee6d636af4e62667a5a207e7fd766ec42268'
-    libp2pPubKey: '03364c803faa8c97b9b652a34a817bf2aa3b30ce2cc5148b58f9a09327bd47a62c'
-  - peerId: '16Uiu2HAmDF8zGjsuxM4h1N5x37hzUtGnDHtkVJ8jLiVty1DJyG92'
-    multiAddr: '/ip4/34.42.230.59/tcp/8080'
-    mixPubKey: '0a9b87d4a03fca9ffd9b0d7b21dd9950741f08d72fc0716bf79c8ad83e702e34'
-    libp2pPubKey: '0308bf839c479a7f9a2def4e54cc4e681003a648e6dae89022d1797146c2a8b43d'
-  - peerId: '16Uiu2HAmAzJztKiAAMSixFAhUjfWdKB3bGcXGfDFqaut6nc5PTRf'
-    multiAddr: '/ip4/47.238.229.111/tcp/8080'
-    mixPubKey: '04dddf75ad5090f8975836f8617b7b87cf926a7f2938a5059c9f5e0000509513'
-    libp2pPubKey: '02e73bbf42a7ac0c96970700c3bd92bcec550d11b4c8003795d7f0033e80add08e'
+logos_node_storage_bootstrap_nodes: >-
+  {{
+    [] if inventory_hostname == logos_node_storage_first_node
+    else [
+      'spr:CiUIAhIhAquj7-XVsT-kfKMEXmHDfRQk1Koot1HvyHts3QZXxU9bEgIDARqNAQonACUIAhIhAquj7-XVsT-kfKMEXmHDfRQk1Koot1HvyHts3QZXxU9bEJ_pmtgGGgoKCATJT0TVBh-QGlAKTgTJT0TVBh-QgYDAAUECq6Pv5dWxP6R8owReYcN9FCTUqii3Ue_Ie2zdBlfFT1u1Fddy9i7mocqqv8OhgZPG8raQgwVm0mSCMtbiqcgDACpHMEUCIQC9trz7_rV8NFGQDNrOMhPFUkOSC2EbFgIbEhj2hk5F4QIgeIyHCntYI-A9M3pwPzBEVOrd1z8Ht8RZP8J55nYXRhU'
+    ]
+  }}
 
 logos_node_storage_preload_content:
   - url: 'https://logos.co/book/farewell-to-westphalia-foss-edition.pdf'
@@ -91,9 +61,17 @@ certbot_certs:
   - domains:
     - '{{ logos_node_storage_api_domain }}'
 
+# NOTE: generate: openssl rand -base64 24
+# openssl rand -base64 24 | htpasswd -niB _ | cut -d: -f2
+# hex actually
+# https://github.com/logos-co/logos-modules-release/settings/secrets/actions
+# STORAGE_NODES
 nginx_auth_basic_files:
-  storage-api:
-    - '{{ lookup("vault", "storage/api", field="user") }}:{{ lookup("vault", "storage/api", field="pass-hash") }}'
+  storage-api: >-
+    {{ [
+      lookup('vault', 'storage/api', field='user') ~ ':' ~
+      lookup('vault', 'storage/api', field='pass-hash')
+    ] if logos_node_storage_api_enabled | bool else [] }}
 
 nginx_configs:
   proxy:

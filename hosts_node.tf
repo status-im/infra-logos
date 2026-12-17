@@ -32,11 +32,11 @@ module "node" {
     "8070",  /* storage libp2p */
     "8080",  /* blockchain REST API */
     "30303", /* delivery libp2p */
+    "30304", /* kademlia discovery */
   ]
   open_udp_ports = [
     "3000", /* blockchain swarm (QUIC) */
     "3400", /* blockchain blend */
-    "9000", /* delivery discv5 */
     "9090", /* storage discovery */
   ]
 }

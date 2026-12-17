@@ -20,9 +20,9 @@ logos_node_module_calls:
   - 'delivery_module start'
 
 # Node identity
-logos_node_delivery_key:     '{{ lookup("vault", "delivery/nodekeys",   field=hostname) }}'
-logos_node_delivery_mix_key: '{{ lookup("vault", "delivery/mixkeys",    field=hostname) }}'
-logos_node_libp2p_key:       '{{ lookup("vault", "delivery/libp2pkeys", field=hostname) }}'
+logos_node_delivery_key:     '{{ lookup("vault", "delivery/nodekeys",   field=inventory_hostname) }}'
+logos_node_delivery_mix_key: '{{ lookup("vault", "delivery/mixkeys",    field=inventory_hostname) }}'
+logos_node_libp2p_key:       '{{ lookup("vault", "delivery/libp2pkeys", field=inventory_hostname) }}'
 
 # Network
 logos_node_delivery_cluster_id: 3
@@ -31,7 +31,7 @@ logos_node_delivery_dns4_domain_name: '{{ dns_entry }}'
 
 # Protocols
 logos_node_delivery_protocols_enabled: ['relay', 'store', 'filter', 'lightpush', 'mix']
-logos_node_delivery_discv5: true
+logos_node_delivery_discv5: false
 logos_node_delivery_kad_discovery: false
 logos_node_delivery_kad_discovery_plugin_enabled: true
 
@@ -42,7 +42,6 @@ logos_node_delivery_max_pure_libp2p_peers: 50
 # Ports
 logos_node_delivery_p2p_tcp_port: 30303
 logos_node_delivery_p2p_udp_port: 30303
-logos_node_delivery_discv5_udp_port: 9000
 logos_node_delivery_websocket_port: 8000
 logos_node_delivery_kad_discovery_plugin_p2p_tcp_port: 30304
 logos_node_metrics_port: 8008
@@ -53,17 +52,17 @@ logos_node_delivery_websocket_secure_enabled: false
 logos_node_delivery_websocket_domain: '{{ dns_entry }}'
 
 # Store - Postgres
-logos_node_delivery_store_db_url: 'postgres://delivery:{{ lookup("vault", "delivery/database", field="db-password") }}@delivery-db-01.{{ ansible_domain }}.wg:5432/delivery'
+logos_node_delivery_store_db_url: 'postgres://delivery:{{ lookup("vault", "delivery/database", field="db-password") }}@delivery-db-01.{{ ansible_domain }}.wg.internal:5432/delivery'
 logos_node_delivery_store_retention_policy: 'time:259200;size:50GB'
 
 # Kademlia bootstrap - libp2p_module, populate after first deploy
 logos_node_libp2p_nodes:
-  - '/dns4/delivery-01.do-ams3.logos.dev.status.im/tcp/30304/p2p/16Uiu2HAm1YeKNp72mcWY3GD2FdkGLk85XVBHMpuGooPNEuzW5Ajc'
-  - '/dns4/delivery-02.do-ams3.logos.dev.status.im/tcp/30304/p2p/16Uiu2HAm885xc8JetRzjKpgGTSb2WN7DoS3hFpCDjQhWoieR7dyS'
-  - '/dns4/delivery-01.gc-us-central1-a.logos.dev.status.im/tcp/30304/p2p/16Uiu2HAmBPzDQQ43Nwr8cTtGF4aCACZq4HoGrHpDj9bQDT7fB5mm'
-  - '/dns4/delivery-02.gc-us-central1-a.logos.dev.status.im/tcp/30304/p2p/16Uiu2HAmGRHVRJRUCwng69ynaicTKwtSZZpUdLYEyKcmzaZ936XT'
-  - '/dns4/delivery-01.ac-cn-hongkong-c.logos.dev.status.im/tcp/30304/p2p/16Uiu2HAkvoH9inWGTmVxL4TDKYFqNZEfoLP3zmeuNSVkiknkTbPF'
-  - '/dns4/delivery-02.ac-cn-hongkong-c.logos.dev.status.im/tcp/30304/p2p/16Uiu2HAmGBJ6wbRC2QGJreX3bA25g5yhMFajNVVKM9483CgcPkSu'
+  - '/dns4/delivery-01.do-ams3.logos.dev.status.im/tcp/30304/p2p/16Uiu2HAmKYzoQ6DTm4yaJVCCA9dYyjnXhG3Ze9h8fbGYiPZY9E3J'
+  - '/dns4/delivery-02.do-ams3.logos.dev.status.im/tcp/30304/p2p/16Uiu2HAm58RfEGocJFHmcfvu92dc7dbYRCrrLHhX3k5PFyF5h7sR'
+  - '/dns4/delivery-01.gc-us-central1-a.logos.dev.status.im/tcp/30304/p2p/16Uiu2HAmJYZBvD2xZHqMmDb5vV5c82Dyz9gSc5MrRFLnigvGfnjm'
+  - '/dns4/delivery-02.gc-us-central1-a.logos.dev.status.im/tcp/30304/p2p/16Uiu2HAkwghod8vyCD7atQR8QWEweTVgtXAckr9tXYDq9zKA9zMJ'
+  - '/dns4/delivery-01.ac-cn-hongkong-c.logos.dev.status.im/tcp/30304/p2p/16Uiu2HAm14nnpPRL8TEgJipCN9cm2oG7JAfvVj7cg1sYic76EEhV'
+  - '/dns4/delivery-02.ac-cn-hongkong-c.logos.dev.status.im/tcp/30304/p2p/16Uiu2HAky2TSoAdg1UUBj8yNduw5AjBUVpYoameUyP1B7hW2CjNR'
 logos_node_delivery_kad_bootstrap_nodes: >-
   {{ logos_node_libp2p_nodes | reject("search", "/dns4/" ~ dns_entry ~ "/") | list }}
 
@@ -89,7 +88,6 @@ open_ports_list:
   logos-node:
     - { port: '{{ logos_node_delivery_p2p_tcp_port }}',                             comment: 'libp2p'       }
     - { port: '{{ logos_node_delivery_p2p_udp_port }}',    protocol: 'udp',         comment: 'QUIC'         }
-    - { port: '{{ logos_node_delivery_discv5_udp_port }}', protocol: 'udp',         comment: 'discovery v5' }
     - { port: '{{ logos_node_delivery_websocket_port }}',                           comment: 'websocket'    }
     - { port: '{{ logos_node_delivery_kad_discovery_plugin_p2p_tcp_port }}',        comment: 'Kademlia'     }
     - { port: '{{ logos_node_metrics_port }}', ipset: 'hq.metrics', iifname: 'wg0', comment: 'metrics'      }
