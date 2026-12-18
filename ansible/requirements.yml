@@ -29,8 +29,8 @@
 
 - name: infra-role-postgres-ha
   src: https://github.com/status-im/infra-role-postgres-ha.git
-  version: b16e99e3a98406379aa3a70b7652d8b184e62b5e
+  version: dbbcf4b5c91689f9dc165bf2f8f2d3ff9fa33d71
 
 - name: infra-role-logos-node
   src: https://github.com/status-im/infra-role-logos-node.git
-  version: 03a2920d0016340d3ee2cede7ea7b22d0e5c4451
+  version: 2f721fe58f63f8505ba01d2afb3bc819fa49c28f

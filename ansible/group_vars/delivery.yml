@@ -38,6 +38,7 @@ logos_node_delivery_kad_discovery_plugin_enabled: true
 # P2P
 logos_node_delivery_max_connections: 300
 logos_node_delivery_max_pure_libp2p_peers: 50
+logos_node_delivery_colocation_limit: 50
 
 # Ports
 logos_node_delivery_p2p_tcp_port: 30303
@@ -65,6 +66,7 @@ logos_node_libp2p_nodes:
   - '/dns4/delivery-02.ac-cn-hongkong-c.logos.dev.status.im/tcp/30304/p2p/16Uiu2HAky2TSoAdg1UUBj8yNduw5AjBUVpYoameUyP1B7hW2CjNR'
 logos_node_delivery_kad_bootstrap_nodes: >-
   {{ logos_node_libp2p_nodes | reject("search", "/dns4/" ~ dns_entry ~ "/") | list }}
+
 
 # Consul
 logos_node_consul_success_before_passing: 5
