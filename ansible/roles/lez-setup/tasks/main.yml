@@ -1,0 +1,98 @@
+---
+- name: Create secrets directory
+  file:
+    path:  '{{ compose_repo_path }}/secrets'
+    state: directory
+    owner: 'root'
+    group: 'root'
+    mode:  '0755'
+
+- name: Create blockchain secrets directory
+  file:
+    path:  '{{ compose_repo_path }}/secrets/blockchain'
+    state: directory
+    owner: '{{ lez_setup_blockchain_uid }}'
+    group: '{{ lez_setup_blockchain_uid }}'
+    mode:  '0700'
+
+- name: Write blockchain keystore
+  register: lez_setup_keystore
+  no_log: true
+  copy:
+    dest:    '{{ compose_repo_path }}/secrets/blockchain/keystore.yaml'
+    content: '{{ lez_blockchain_keystore_config }}'
+    owner:   '{{ lez_setup_blockchain_uid }}'
+    group:   '{{ lez_setup_blockchain_uid }}'
+    mode:    '0400'
+
+- name: Create sequencer secrets directories
+  file:
+    path:  '{{ compose_repo_path }}/secrets/seq-{{ item }}'
+    state: directory
+    owner: '{{ lez_setup_sequencer_uid }}'
+    group: '{{ lez_setup_sequencer_uid }}'
+    mode:  '0700'
+  loop: '{{ range(lez_sequencer_count | int) | list }}'
+
+- name: Write sequencer channel signing keys
+  register: lez_setup_keys
+  no_log: true
+  copy:
+    dest:    '{{ compose_repo_path }}/secrets/seq-{{ item }}/channel_signing_key'
+    content: '{{ lookup("vault", "lez/" + lez_name + "/sequencers", field="seq-" ~ item) | b64decode }}'
+    owner:   '{{ lez_setup_sequencer_uid }}'
+    group:   '{{ lez_setup_sequencer_uid }}'
+    mode:    '0400'
+  loop: '{{ range(lez_sequencer_count | int) | list }}'
+
+- name: Restart the compose service after a secret change
+  when: lez_setup_keystore is changed or lez_setup_keys is changed
+  systemd:
+    name:  '{{ compose_repo_compose_service_name }}.service'
+    state: 'restarted'
+
+- name: Create Consul service definition
+  include_role: name=infra-role-consul-service
+  vars:
+    consul_config_name: '{{ compose_repo_service_name }}_lez'
+    consul_default_check_interval: '{{ lez_setup_consul_check_interval }}'
+    consul_default_check_timeout: '{{ lez_setup_consul_check_timeout }}'
+    consul_default_success_before_passing: '{{ lez_setup_consul_success_before_passing }}'
+    consul_default_failures_before_warning: '{{ lez_setup_consul_failures_before_warning }}'
+    consul_default_failures_before_critical: '{{ lez_setup_consul_failures_before_critical }}'
+    consul_services:
+      - id:   '{{ compose_repo_service_name }}'
+        name: 'logos-exec-zone'
+        tags: ['sequencer', 'lez']
+        checks:
+          - id:   '{{ compose_repo_service_name }}-blockchain-health'
+            type: 'tcp'
+            tcp:  'localhost:{{ lez_blockchain_cont_api_port }}'
+          - id:   '{{ compose_repo_service_name }}-explorer-health'
+            type: 'tcp'
+            tcp:  'localhost:{{ lez_explorer_cont_port }}'
+
+- name: Create sequencer metrics Consul services
+  include_role: name=infra-role-consul-service
+  loop: '{{ range(lez_sequencer_count | int) | list }}'
+  loop_control:
+    loop_var: idx
+  vars:
+    consul_config_name: '{{ compose_repo_service_name }}_sequencer_{{ idx }}_metrics'
+    consul_default_check_interval: '{{ lez_setup_consul_check_interval }}'
+    consul_default_check_timeout: '{{ lez_setup_consul_check_timeout }}'
+    consul_default_success_before_passing: '{{ lez_setup_consul_success_before_passing }}'
+    consul_default_failures_before_warning: '{{ lez_setup_consul_failures_before_warning }}'
+    consul_default_failures_before_critical: '{{ lez_setup_consul_failures_before_critical }}'
+    consul_services:
+      - id:      '{{ compose_repo_service_name }}-sequencer-{{ idx }}-metrics'
+        name:    'logos-exec-zone-sequencer-metrics'
+        port:    '{{ lez_sequencer_metrics_base_port + idx }}'
+        address: '{{ ansible_local.wireguard.address }}'
+        tags:    ['env:{{ env }}', 'stage:{{ stage }}', 'logos', 'lez', 'sequencer', 'metrics']
+        meta:
+          container: '{{ compose_repo_service_name }}-sequencer-{{ idx }}'
+        checks:
+          - id:   '{{ compose_repo_service_name }}-sequencer-{{ idx }}-metrics'
+            type: 'http'
+            http: 'http://localhost:{{ lez_sequencer_metrics_base_port + idx }}/metrics'

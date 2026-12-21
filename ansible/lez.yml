@@ -22,8 +22,11 @@
       command: 'maintenance disable'
       tags: always
   roles:
-    - { role: infra-role-swap-file,   tags: swap-file  }
-    - { role: infra-role-open-ports,  tags: open-ports }
-    - { role: logos-execution-zone,   tags: lez        }
-    - { role: infra-role-certbot,     tags: certbot    }
-    - { role: infra-role-nginx,       tags: nginx      }
+    - { role: infra-role-swap-file,    tags: swap-file     }
+    - { role: infra-role-open-ports,   tags: open-ports    }
+    # Testnet runs the old role, devnet runs the compose file from the LEZ repo.
+    - { role: logos-execution-zone,    tags: lez,          when: stage == 'test' }
+    - { role: infra-role-compose-repo, tags: compose-repo, when: stage == 'dev'  }
+    - { role: lez-setup,               tags: lez-setup,    when: stage == 'dev'  }
+    - { role: infra-role-certbot,      tags: certbot       }
+    - { role: infra-role-nginx,        tags: nginx         }

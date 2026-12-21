@@ -1,33 +1,24 @@
 ---
 # Logos Execution Zone - Devnet
 lez_name: 'devnet'
-lez_cont_tag: 'v0.3.0-rc1'
-lez_blockchain_cont_tag: '0.3.0-rc.5'
-lez_explorer_cont_port:          8081
+
+# Must match .env.devnet in the LEZ repo.
+lez_sequencer_count:             4
 lez_sequencer_rpc_base_port:     3040
 lez_sequencer_metrics_base_port: 9000
-lez_indexer_cont_port:           8779
+lez_explorer_cont_port:          8081
 lez_blockchain_cont_api_port:    8080
 lez_blockchain_cont_swarm_port:  3000
-lez_sequencer_funding_key: 'cf879934b9559946e17237fb3d509c0cc1db9a77d60ae1171a10085d8abf1523'
-lez_sequencer_channel_id:  'abababababababababababababababababababababababababababababababab'
-lez_sequencer_log_level: 'debug,kameo=info'
-lez_sequencer_count: 4
-lez_sequencer_cont_image: 'harbor.status.im/logos-blockchain/logos-execution-zone/sequencer_service-mdns:{{ lez_cont_tag }}'
-lez_sequencer_keys:
-  - signing_key:         '{{ lookup("vault", "lez/devnet/sequencer/seq-0", field="signing_key") }}'
-    bedrock_signing_key: '{{ lookup("vault", "lez/devnet/sequencer/seq-0", field="bedrock_signing_key") }}'
-  - signing_key:         '{{ lookup("vault", "lez/devnet/sequencer/seq-1", field="signing_key") }}'
-    bedrock_signing_key: '{{ lookup("vault", "lez/devnet/sequencer/seq-1", field="bedrock_signing_key") }}'
-  - signing_key:         '{{ lookup("vault", "lez/devnet/sequencer/seq-2", field="signing_key") }}'
-    bedrock_signing_key: '{{ lookup("vault", "lez/devnet/sequencer/seq-2", field="bedrock_signing_key") }}'
-  - signing_key:         '{{ lookup("vault", "lez/devnet/sequencer/seq-3", field="signing_key") }}'
-    bedrock_signing_key: '{{ lookup("vault", "lez/devnet/sequencer/seq-3", field="bedrock_signing_key") }}'
-lez_blockchain_initial_peers:
-  - '/ip4/65.108.203.235/udp/3000/quic-v1/p2p/12D3KooWNbZTQ86TZ9MrZ2wm6iUFFj25AFTzFLUD7i6XkZHoUzU8'
-  - '/ip4/65.108.203.235/udp/3001/quic-v1/p2p/12D3KooWNhXaH4XTX6Pp66NDQZxZpXYQzeruwwraMvTxojz1QXPJ'
-  - '/ip4/65.108.203.235/udp/3002/quic-v1/p2p/12D3KooWNTLPg5uYPKgZCDvzyaWNwZNcwVKmfS2bNv52E9L9P7Hf'
-  - '/ip4/65.108.203.235/udp/50001/quic-v1/p2p/12D3KooWMULUG8RXC2esnfLcVzGHohf6KNPSswkCKa1mdpXz4tHH'
+
+# Compose from the LEZ repo
+compose_repo_service_name:      'logos-exec-zone-{{ lez_name }}'
+compose_repo_service_user:      'lez'
+compose_repo_url:               'https://github.com/logos-blockchain/logos-execution-zone'
+compose_repo_branch:            'deploy-devnet'
+compose_repo_compose_file_path: 'compose.deploy.yml'
+compose_repo_env_link_src:      '{{ compose_repo_path }}/.env.devnet'
+compose_repo_webhook_secret:    '{{ lookup("vault", "lez/"+lez_name+"/webhook", field="secret") }}'
+compose_repo_webhook_port:      6060
 
 # Nginx
 nginx_sites:
@@ -36,6 +27,9 @@ nginx_sites:
     - server_name {{ lez_rpc_domain }}
     - ssl_certificate     /etc/letsencrypt/live/{{ lez_rpc_domain }}/fullchain.pem
     - ssl_certificate_key /etc/letsencrypt/live/{{ lez_rpc_domain }}/privkey.pem
+    - location /gh_webhook {
+        proxy_pass http://localhost:{{ compose_repo_webhook_port }}/gh_webhook;
+      }
     - location / {
         proxy_pass http://localhost:{{ lez_sequencer_rpc_base_port }}/;
       }
@@ -55,13 +49,10 @@ open_ports_list:
     - { port: [80, 443], protocol: 'tcp', comment: 'Nginx and Certbot' }
 
   lez-devnet-blockchain:
-    - { port: '{{ lez_blockchain_cont_swarm_port }}', protocol: 'tcp',                  comment: 'Logos Blockchain Swarm' }
-    - { port: '{{ lez_blockchain_cont_api_port }}',   ipset: 'bi.test', iifname: 'wg0', comment: 'BI data extraction' }
+    - { port: '{{ lez_blockchain_cont_swarm_port }}', protocol: 'udp',                  comment: 'Logos Blockchain Swarm' }
     - { port: '{{ lez_sequencer_rpc_base_port }}',    ipset: 'bi.test', iifname: 'wg0', comment: 'BI data extraction' }
-    - { port: '{{ lez_indexer_cont_port }}',          ipset: 'bi.test', iifname: 'wg0', comment: 'BI data extraction' }
-    - { port: '{{ lez_blockchain_cont_api_port }}',   ipset: 'bi.prod', iifname: 'wg0', comment: 'BI data extraction' }
     - { port: '{{ lez_sequencer_rpc_base_port }}',    ipset: 'bi.prod', iifname: 'wg0', comment: 'BI data extraction' }
-    - { port: '{{ lez_indexer_cont_port }}',          ipset: 'bi.prod', iifname: 'wg0', comment: 'BI data extraction' }
 
   lez-devnet-sequencer:
-    - { port: '9000-9003', comment: 'Sequencer metrics', ipset: 'hq.metrics', iifname: 'wg0' }
+    - { port: '{{ lez_sequencer_metrics_base_port }}-{{ lez_sequencer_metrics_base_port + lez_sequencer_count - 1 }}',
+        comment: 'Sequencer metrics', ipset: 'hq.metrics', iifname: 'wg0' }
