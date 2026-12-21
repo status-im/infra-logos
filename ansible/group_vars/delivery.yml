@@ -67,7 +67,6 @@ logos_node_libp2p_nodes:
 logos_node_delivery_kad_bootstrap_nodes: >-
   {{ logos_node_libp2p_nodes | reject("search", "/dns4/" ~ dns_entry ~ "/") | list }}
 
-
 # Consul
 logos_node_consul_success_before_passing: 5
 logos_node_consul_failures_before_warning: 2

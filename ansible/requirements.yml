@@ -33,4 +33,4 @@
 
 - name: infra-role-logos-node
   src: https://github.com/status-im/infra-role-logos-node.git
-  version: 2f721fe58f63f8505ba01d2afb3bc819fa49c28f
+  version: 03058612dc7f5393aa4824e86f39f7c084991532
