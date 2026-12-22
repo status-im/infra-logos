@@ -36,12 +36,13 @@ logos_node_delivery_dns4_domain_name: '{{ dns_entry }}'
 
 logos_node_delivery_protocols_enabled: ['relay', 'store', 'filter', 'lightpush', 'mix']
 logos_node_delivery_discv5: false
-logos_node_delivery_kad_discovery: false
+logos_node_delivery_kad_discovery: true
 logos_node_delivery_kad_discovery_plugin_enabled: true
 
 logos_node_delivery_max_connections: 300
 
 logos_node_delivery_p2p_tcp_port: 30303
+logos_node_delivery_p2p_udp_port: 30303
 logos_node_delivery_websocket_port: 8000
 logos_node_delivery_kad_discovery_plugin_p2p_tcp_port: 30304
 
@@ -177,6 +178,7 @@ logos_node_storage_api_ports:
 logos_node_base_ports:
   - { port: '{{ logos_node_metrics_port }}',                               comment: 'logos node metrics',    ipset: 'hq.metrics', iifname: 'wg0' }
   - { port: '{{ logos_node_delivery_p2p_tcp_port }}',                      comment: 'delivery libp2p' }
+  - { port: '{{ logos_node_delivery_p2p_udp_port }}',                      comment: 'delivery QUIC',         protocol: 'udp' }
   - { port: '{{ logos_node_delivery_websocket_port }}',                    comment: 'delivery WSS' }
   - { port: '{{ logos_node_delivery_kad_discovery_plugin_p2p_tcp_port }}', comment: 'Kademlia' }
   - { port: '{{ logos_node_storage_tcp_port }}',                           comment: 'storage libp2p' }
