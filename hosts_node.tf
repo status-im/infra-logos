@@ -38,5 +38,6 @@ module "node" {
     "3000", /* blockchain swarm (QUIC) */
     "3400", /* blockchain blend */
     "9090", /* storage discovery */
+    "30303", /* delivery QUIC */
   ]
 }
