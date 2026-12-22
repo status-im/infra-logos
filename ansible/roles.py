@@ -422,6 +422,9 @@ def parse_args():
 
     return args
 
+def _init_worker(level):
+    logging.basicConfig(level=level, format=log_format)
+    LOG.setLevel(level)
 
 def main():
     args = parse_args()
@@ -445,7 +448,9 @@ def main():
     ]
 
     # Check if each Ansible role is installed and has correct version.
-    with futures.ProcessPoolExecutor(max_workers=args.workers) as executor:
+    with futures.ProcessPoolExecutor(max_workers=args.workers,
+                                     initializer=_init_worker,
+                                     initargs=(args.log_level.upper(),)) as executor:
         these_futures = [
             executor.submit(handle_role, role, args.check, args.update, args.install, args.fetch)
             for role in requirements
@@ -473,9 +478,9 @@ def main():
 
     fail_states = set([State.MISSING, State.WRONG_VERSION, State.NOT_PUSHED])
     if args.fail_dirty:
-        fail_states.append(State.DIRTY)
+        fail_states.add(State.DIRTY)
     if args.fail_detached:
-        fail_states.append(State.DETACHED)
+        fail_states.add(State.DETACHED)
     if fail_states.intersection([r.state for r in processed_roles.values()]):
         exit(1)
 
