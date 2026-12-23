@@ -34,3 +34,11 @@
 - name: infra-role-logos-node
   src: https://github.com/status-im/infra-role-logos-node.git
   version: 03058612dc7f5393aa4824e86f39f7c084991532
+
+- name: infra-role-compose-repo
+  src: https://github.com/status-im/infra-role-compose-repo.git
+  version: 2779550e30b3b97e9eb9c9d5de0e1c2696d97409
+
+- name: infra-role-github-webhook
+  src: https://github.com/status-im/infra-role-github-webhook.git
+  version: 3d06bec60f1c5b53a05dd1741079993c12400450
